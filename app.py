@@ -15,7 +15,6 @@ if not GROQ_API_KEY:
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
-#  ONLY VALID MODEL
 MODEL_NAME = "llama-3.1-8b-instant"
 
 SYSTEM_PROMPT = (
@@ -26,8 +25,7 @@ SYSTEM_PROMPT = (
     "Always recommend consulting a qualified doctor."
 )
 
-def chat_fn(user_message, history):
-    #  DO NOT reuse history (contains metadata)
+def chat_fn(user_message, history, temperature):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_message}
@@ -41,7 +39,7 @@ def chat_fn(user_message, history):
     payload = {
         "model": MODEL_NAME,
         "messages": messages,
-        "temperature": 0.5,
+        "temperature": temperature,
     }
 
     r = requests.post(GROQ_API_URL, headers=headers, json=payload)
@@ -53,6 +51,14 @@ def chat_fn(user_message, history):
 
 demo = gr.ChatInterface(
     fn=chat_fn,
+    additional_inputs=[
+        gr.Slider(
+            0.1, 1.0,
+            value=0.5,
+            step=0.1,
+            label="Response Creativity"
+        )
+    ],
     title=" MediBot – Medical Information Chatbot",
     description="Ask general medical and health-related questions.",
 )
